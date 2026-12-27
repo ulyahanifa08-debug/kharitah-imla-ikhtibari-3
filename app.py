@@ -32,6 +32,7 @@ PRIMARY = "#2bb5a0"
 PRIMARY_DARK = "#1f8f7e"
 PRIMARY_SOFT = "#eaf8f6"
 BORDER_SOFT = "#b8e6de"
+PASS_THRESHOLD = 75.0
 TTS_CACHE_DIR = Path("/tmp/kharitah_imla_ikhtibari_tts")
 
 st.markdown(
@@ -180,7 +181,7 @@ st.markdown(
 
 
 # ---------------------------------------------------------------------------
-# 2. UTILITAS SECRETS & BANK SOAL (الإملاء الاختباري — الباب الثالث)
+# 2. UTILITAS SECRETS & BANK SOAL SET A / SET B (الباب الثالث)
 # ---------------------------------------------------------------------------
 def get_secret(key: str, default: str = "") -> str:
     try:
@@ -216,108 +217,130 @@ ARABIC_ORD = [
     "الْعَاشِرَةُ",
 ]
 
-DATA_IKHTIBARI = {
+LEVEL_META = {
+    "1": {
+        "label": "المستوى ١: مفردات وتراكيب (١٠ بنود)",
+        "tab_title": "المستوى 1 (10 Kata/Frasa)",
+        "tipe": "kata",
+        "ord_prefix_ar": "الْكَلِمَةُ",
+        "default_repeat": 3,
+        "default_rep_pause": 2,
+        "default_write_pause": 14,
+        "muqaddimah_ar": (
+            "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. "
+            "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. "
+            "هَذَا اخْتِبَارُ الْإِمْلَاءِ الِاخْتِبَارِيِّ، فِي بَابِ الْحَذْفِ وَالزِّيَادَةِ، لِلْمُسْتَوَى الْأَوَّلِ. "
+            "اِسْتَمِعُوا جَيِّدًا، ثُمَّ اكْتُبُوا مَا تَسْمَعُونَهُ دُونَ الِاعْتِمَادِ عَلَى نَصٍّ مَكْتُوبٍ."
+        ),
+        "penutup_ar": "اِنْتَهَى الْإِمْلَاءُ الِاخْتِبَارِيُّ. رَاجِعُوا إِجَابَاتِكُمْ ثُمَّ أَرْسِلُوهَا. بَارَكَ اللَّهُ فِيكُمْ.",
+        "instruksi_ar": "اِسْتَمِعُوا لِلصَّوْتِ ← اُكْتُبُوا ١٠ بُنُودٍ دُونَ مُسَاعَدَةٍ ← اِنْقُرُوا عَلَى زِرِّ الْإِرْسَالِ.",
+        "instruksi_id": "Latihan evaluasi anonim. Klik Buat & Muat Audio Dikte atau Putar Ulang Per Nomor.",
+        "audio_secret_key": "AUDIO_IKT_BAB3_L1_URL",
+        "local_audio_candidates": ["audio/bab3_ikhtibari_l1.mp3", "audio/bab3_ikhtibari_l1.wav"],
+    },
+    "2": {
+        "label": "المستوى ٢: جمل كاملة (٤ جمل)",
+        "tab_title": "المستوى 2 (4 Kalimat)",
+        "tipe": "kalimat",
+        "ord_prefix_ar": "الْجُمْلَةُ",
+        "default_repeat": 2,
+        "default_rep_pause": 3,
+        "default_write_pause": 15,
+        "muqaddimah_ar": (
+            "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. "
+            "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. "
+            "هَذَا اخْتِبَارُ الْإِمْلَاءِ الِاخْتِبَارِيِّ، فِي بَابِ الْحَذْفِ وَالزِّيَادَةِ، لِلْمُسْتَوَى الثَّانِي. "
+            "سَأَقْرَأُ كُلَّ جُمْلَةٍ مَرَّتَيْنِ."
+        ),
+        "penutup_ar": "اِنْتَهَى الْإِمْلَاءُ الِاخْتِبَارِيُّ. رَاجِعُوا إِجَابَاتِكُمْ ثُمَّ أَرْسِلُوهَا.",
+        "instruksi_ar": "اِسْتَمِعُوا لِلصَّوْتِ ← اُكْتُبُوا ٤ جُمَلٍ كَامِلَةٍ ← اِنْقُرُوا عَلَى زِرِّ الْإِرْسَالِ.",
+        "instruksi_id": "Evaluasi anonim tingkat kalimat (dibaca 2 kali per kalimat).",
+        "audio_secret_key": "AUDIO_IKT_BAB3_L2_URL",
+        "local_audio_candidates": ["audio/bab3_ikhtibari_l2.mp3", "audio/bab3_ikhtibari_l2.wav"],
+    },
     "3": {
-        "judul_ar": "الْفَصْلُ الثَّالِثُ: الْحَذْفُ وَالزِّيَادَةُ",
-        "judul_id": "Bab 3: Al-Hadzf wa Az-Ziyadah — Evaluasi Anonim (Tanpa Nama/NIM)",
-        "levels": {
-            "1": {
-                "label": "المستوى ١: مفردات وتراكيب (١٠ بنود)",
-                "tab_title": "المستوى 1 (10 Kata/Frasa)",
-                "tipe": "kata",
-                "ord_prefix_ar": "الْكَلِمَةُ",
-                "default_repeat": 3,
-                "default_rep_pause": 2,
-                "default_write_pause": 14,
-                "muqaddimah_ar": (
-                    "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. "
-                    "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. "
-                    "هَذَا اخْتِبَارُ الْإِمْلَاءِ الِاخْتِبَارِيِّ، فِي بَابِ الْحَذْفِ وَالزِّيَادَةِ، لِلْمُسْتَوَى الْأَوَّلِ. "
-                    "اِسْتَمِعُوا جَيِّدًا، ثُمَّ اكْتُبُوا مَا تَسْمَعُونَهُ دُونَ الِاعْتِمَادِ عَلَى نَصٍّ مَكْتُوبٍ."
-                ),
-                "penutup_ar": (
-                    "اِنْتَهَى الْإِمْلَاءُ الِاخْتِبَارِيُّ. رَاجِعُوا إِجَابَاتِكُمْ ثُمَّ أَرْسِلُوهَا. "
-                    "بَارَكَ اللَّهُ فِيكُمْ."
-                ),
-                "instruksi_ar": "اِسْتَمِعُوا لِلصَّوْتِ ← اُكْتُبُوا ١٠ بُنُودٍ دُونَ مُسَاعَدَةٍ ← اِنْقُرُوا عَلَى زِرِّ الْإِرْسَالِ.",
-                "instruksi_id": "Latihan evaluasi anonim. Klik Buat & Muat Audio Dikte atau Putar Ulang Per Nomor.",
-                "audio_secret_key": "AUDIO_IKT_BAB3_L1_URL",
-                "local_audio_candidates": ["audio/bab3_ikhtibari_l1.mp3", "audio/bab3_ikhtibari_l1.wav"],
-                "items": [
-                    {"text": "هٰذَا", "rule": "حذف الألف (اسم إشارة)"},
-                    {"text": "ذٰلِكَ", "rule": "حذف الألف (اسم إشارة)"},
-                    {"text": "أُولَئِكَ", "rule": "حذف الألف + واو زائدة"},
-                    {"text": "عَمْرُو بْنُ سَعِيدٍ", "rule": "واو فارقة + حذف همزة ابن"},
-                    {"text": "مَرَرْتُ بِعَمْرٍو", "rule": "بقاء واو عمرو في الجر"},
-                    {"text": "أُولُو الْعَزْمِ", "rule": "زيادة الواو + حذف النون"},
-                    {"text": "مُعَلِّمُو الْفَصْلِ", "rule": "حذف النون للإضافة"},
-                    {"text": "فِئَةٌ", "rule": "رسم الهمزة والزيادة القياسية"},
-                    {"text": "لَمْ يَرْجُ", "rule": "حذف حرف العلة للجزم"},
-                    {"text": "يَرْجُو", "rule": "واو أصلية"},
-                ],
+        "label": "المستوى ٣: نصوص أكاديمية (فقرتان)",
+        "tab_title": "المستوى 3 (2 Paragraf)",
+        "tipe": "paragraf",
+        "ord_prefix_ar": "الْفِقْرَةُ",
+        "default_repeat": 1,
+        "default_rep_pause": 2,
+        "default_write_pause": 16,
+        "muqaddimah_ar": (
+            "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. "
+            "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. "
+            "هَذَا اخْتِبَارُ الْإِمْلَاءِ الِاخْتِبَارِيِّ، فِي بَابِ الْحَذْفِ وَالزِّيَادَةِ، لِلْمُسْتَوَى الثَّالِثِ. "
+            "سَأَقْرَأُ فِقْرَتَيْنِ بِتَمَهُّلٍ."
+        ),
+        "penutup_ar": "اِنْتَهَى الْإِمْلَاءُ الِاخْتِبَارِيُّ. رَاجِعُوا إِجَابَاتِكُمْ ثُمَّ أَرْسِلُوهَا.",
+        "instruksi_ar": "اِسْتَمِعُوا لِلنَّصِّ ← اُكْتُبُوا كُلَّ فِقْرَةٍ فِي خَانَتِهَا ← اِنْقُرُوا عَلَى زِرِّ الْإِرْسَالِ.",
+        "instruksi_id": "Evaluasi anonim tingkat paragraf akademik.",
+        "audio_secret_key": "AUDIO_IKT_BAB3_L3_URL",
+        "local_audio_candidates": ["audio/bab3_ikhtibari_l3.mp3", "audio/bab3_ikhtibari_l3.wav"],
+    },
+}
+
+QUESTION_SETS = {
+    "Set A": {
+        "1": [
+            {"text": "هٰذَا", "rule": "حذف الألف (اسم إشارة)"},
+            {"text": "ذٰلِكَ", "rule": "حذف الألف (اسم إشارة)"},
+            {"text": "أُولَئِكَ", "rule": "حذف الألف + واو زائدة"},
+            {"text": "عَمْرُو بْنُ سَعِيدٍ", "rule": "واو فارقة + حذف همزة ابن"},
+            {"text": "مَرَرْتُ بِعَمْرٍو", "rule": "بقاء واو عمرو في الجر"},
+            {"text": "أُولُو الْعَزْمِ", "rule": "زيادة الواو + حذف النون"},
+            {"text": "مُعَلِّمُو الْفَصْلِ", "rule": "حذف النون للإضافة"},
+            {"text": "فِئَةٌ", "rule": "رسم الهمزة والزيادة القياسية"},
+            {"text": "لَمْ يَرْجُ", "rule": "حذف حرف العلة للجزم"},
+            {"text": "يَرْجُو", "rule": "واو أصلية"},
+        ],
+        "2": [
+            {"text": "هٰذَا طَالِبٌ مُجْتَهِدٌ، وَذٰلِكَ أُسْتَاذُهُ فِي الْقَاعَةِ.", "rule": "حذف الألف في أسماء الإشارة"},
+            {"text": "سَلَّمَ أُولُو الْعِلْمِ عَلَى عَمْرُو بْنِ الْعَاصِ بَعْدَ الدَّرْسِ.", "rule": "زيادة الواو + واو عمرو + حذف ابن"},
+            {"text": "الطُّلَّابُ فَهِمُوا الْقَاعِدَةَ، لٰكِنَّ بَعْضَهُمْ أَخْطَأَ فِي الشَّكْلِ.", "rule": "ألف فارقة + حذف الألف في لكنّ"},
+            {"text": "لَا تَدْعُ إِلَّا اللّٰهَ، فَإِنَّهُ يَسْمَعُ الدُّعَاءَ.", "rule": "حذف حرف العلة + حذف الألف"},
+        ],
+        "3": [
+            {
+                "text": "يُعَدُّ إِتْقَانُ الْحَذْفِ وَالزِّيَادَةِ مِعْيَارًا دَقِيقًا لِسَلَامَةِ الرَّسْمِ الْإِمْلَائِيِّ؛ فَفِي «عَمْرُو بْنُ الْعَاصِ» تُثْبَتُ الْوَاوُ لِلتَّفْرِيقِ عَنْ «عُمَرَ»، بَيْنَمَا تَسْقُطُ فِي النَّصْبِ نَحْوَ «رَأَيْتُ عَمْرًا»، وَتُحْذَفُ نُونُ التَّثْنِيَةِ وَالْجَمْعِ عِنْدَ الْإِضَافَةِ كَمَا فِي «مُعَلِّمُو اللُّغَةِ».",
+                "rule": "واو عمرو، سقوطها في النصب، وحذف النون للإضافة",
             },
-            "2": {
-                "label": "المستوى ٢: جمل كاملة (٤ جمل)",
-                "tab_title": "المستوى 2 (4 Kalimat)",
-                "tipe": "kalimat",
-                "ord_prefix_ar": "الْجُمْلَةُ",
-                "default_repeat": 2,
-                "default_rep_pause": 3,
-                "default_write_pause": 15,
-                "muqaddimah_ar": (
-                    "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. "
-                    "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. "
-                    "هَذَا اخْتِبَارُ الْإِمْلَاءِ الِاخْتِبَارِيِّ، فِي بَابِ الْحَذْفِ وَالزِّيَادَةِ، لِلْمُسْتَوَى الثَّانِي. "
-                    "سَأَقْرَأُ كُلَّ جُمْلَةٍ مَرَّتَيْنِ."
-                ),
-                "penutup_ar": (
-                    "اِنْتَهَى الْإِمْلَاءُ الِاخْتِبَارِيُّ. رَاجِعُوا إِجَابَاتِكُمْ ثُمَّ أَرْسِلُوهَا."
-                ),
-                "instruksi_ar": "اِسْتَمِعُوا لِلصَّوْتِ ← اُكْتُبُوا ٤ جُمَلٍ كَامِلَةٍ ← اِنْقُرُوا عَلَى زِرِّ الْإِرْسَالِ.",
-                "instruksi_id": "Evaluasi anonim tingkat kalimat (dibaca 2 kali per kalimat).",
-                "audio_secret_key": "AUDIO_IKT_BAB3_L2_URL",
-                "local_audio_candidates": ["audio/bab3_ikhtibari_l2.mp3", "audio/bab3_ikhtibari_l2.wav"],
-                "items": [
-                    {"text": "هٰذَا طَالِبٌ مُجْتَهِدٌ، وَذٰلِكَ أُسْتَاذُهُ فِي الْقَاعَةِ.", "rule": "حذف الألف في أسماء الإشارة"},
-                    {"text": "سَلَّمَ أُولُو الْعِلْمِ عَلَى عَمْرُو بْنِ الْعَاصِ بَعْدَ الدَّرْسِ.", "rule": "زيادة الواو + واو عمرو + حذف ابن"},
-                    {"text": "الطُّلَّابُ فَهِمُوا الْقَاعِدَةَ، لٰكِنَّ بَعْضَهُمْ أَخْطَأَ فِي الشَّكْلِ.", "rule": "ألف فارقة + حذف الألف في لكنّ"},
-                    {"text": "لَا تَدْعُ إِلَّا اللّٰهَ، فَإِنَّهُ يَسْمَعُ الدُّعَاءَ.", "rule": "حذف حرف العلة + حذف الألف"},
-                ],
+            {
+                "text": "كَمَا يَقْتَضِي التَّحْرِيرُ الْعِلْمِيُّ الْتِزَامَ الأَلِفِ الْفَارِقَةِ مَعَ وَاوِ الْجَمَاعَةِ فِي «دَرَسُوا» وَ«لَمْ يَكْتُبُوا»، دُونَ إِضَافَتِهَا إِلَى الْوَاوِ الْأَصْلِيَّةِ فِي «يَسْمُو» أَوْ وَاوِ الْجَمْعِ الْمُضَافَةِ فِي «حَاضِرُو النَّدْوَةِ»، مَعَ مُرَاعَاةِ حَذْفِ حَرْفِ الْعِلَّةِ فِي الْأَفْعَالِ الْمَجْزُومَةِ مِثْلَ «لَمْ يَسْعَ».",
+                "rule": "الألف الفارقة مقابل الواو الأصلية والمضافة + الجزم",
             },
-            "3": {
-                "label": "المستوى ٣: نصوص أكاديمية (فقرتان)",
-                "tab_title": "المستوى 3 (2 Paragraf)",
-                "tipe": "paragraf",
-                "ord_prefix_ar": "الْفِقْرَةُ",
-                "default_repeat": 1,
-                "default_rep_pause": 2,
-                "default_write_pause": 16,
-                "muqaddimah_ar": (
-                    "بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ. "
-                    "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. "
-                    "هَذَا اخْتِبَارُ الْإِمْلَاءِ الِاخْتِبَارِيِّ، فِي بَابِ الْحَذْفِ وَالزِّيَادَةِ، لِلْمُسْتَوَى الثَّالِثِ. "
-                    "سَأَقْرَأُ فِقْرَتَيْنِ بِتَمَهُّلٍ."
-                ),
-                "penutup_ar": (
-                    "اِنْتَهَى الْإِمْلَاءُ الِاخْتِبَارِيُّ. رَاجِعُوا إِجَابَاتِكُمْ ثُمَّ أَرْسِلُوهَا."
-                ),
-                "instruksi_ar": "اِسْتَمِعُوا لِلنَّصِّ ← اُكْتُبُوا كُلَّ فِقْرَةٍ فِي خَانَتِهَا ← اِنْقُرُوا عَلَى زِرِّ الْإِرْسَالِ.",
-                "instruksi_id": "Evaluasi anonim tingkat paragraf akademik.",
-                "audio_secret_key": "AUDIO_IKT_BAB3_L3_URL",
-                "local_audio_candidates": ["audio/bab3_ikhtibari_l3.mp3", "audio/bab3_ikhtibari_l3.wav"],
-                "items": [
-                    {
-                        "text": "يُعَدُّ إِتْقَانُ الْحَذْفِ وَالزِّيَادَةِ مِعْيَارًا دَقِيقًا لِسَلَامَةِ الرَّسْمِ الْإِمْلَائِيِّ؛ فَفِي «عَمْرُو بْنُ الْعَاصِ» تُثْبَتُ الْوَاوُ لِلتَّفْرِيقِ عَنْ «عُمَرَ»، بَيْنَمَا تَسْقُطُ فِي النَّصْبِ نَحْوَ «رَأَيْتُ عَمْرًا»، وَتُحْذَفُ نُونُ التَّثْنِيَةِ وَالْجَمْعِ عِنْدَ الْإِضَافَةِ كَمَا فِي «مُعَلِّمُو اللُّغَةِ».",
-                        "rule": "واو عمرو، سقوطها في النصب، وحذف النون للإضافة",
-                    },
-                    {
-                        "text": "كَمَا يَقْتَضِي التَّحْرِيرُ الْعِلْمِيُّ الْتِزَامَ الأَلِفِ الْفَارِقَةِ مَعَ وَاوِ الْجَمَاعَةِ فِي «دَرَسُوا» وَ«لَمْ يَكْتُبُوا»، دُونَ إِضَافَتِهَا إِلَى الْوَاوِ الْأَصْلِيَّةِ فِي «يَسْمُو» أَوْ وَاوِ الْجَمْعِ الْمُضَافَةِ فِي «حَاضِرُو النَّدْوَةِ»، مَعَ مُرَاعَاةِ حَذْفِ حَرْفِ الْعِلَّةِ فِي الْأَفْعَالِ الْمَجْزُومَةِ مِثْلَ «لَمْ يَسْعَ».",
-                        "rule": "الألف الفارقة مقابل الواو الأصلية والمضافة + الجزم",
-                    },
-                ],
+        ],
+    },
+    "Set B": {
+        "1": [
+            {"text": "هٰؤُلَاءِ", "rule": "حذف الألف (اسم إشارة)"},
+            {"text": "الرَّحْمٰنُ", "rule": "حذف الألف وسط الكلمة"},
+            {"text": "ابْنُ خَلْدُونَ", "rule": "ثبوت همزة ابن في الابتداء"},
+            {"text": "زَيْدُ بْنُ ثَابِتٍ", "rule": "حذف همزة ابن بين علمين"},
+            {"text": "أُولَاتُ الْفَضْلِ", "rule": "واو زائدة رسمًا"},
+            {"text": "كَاتِبُو الْمَقَالِ", "rule": "حذف النون للإضافة"},
+            {"text": "ادْعُ", "rule": "حذف حرف العلة في الأمر"},
+            {"text": "اقْضِ", "rule": "حذف حرف العلة في الأمر"},
+            {"text": "كَتَبُوا", "rule": "ألف فارقة بعد واو الجماعة"},
+            {"text": "رَأَيْتُ عَمْرًا", "rule": "سقوط واو عمرو في النصب"},
+        ],
+        "2": [
+            {"text": "هٰؤُلَاءِ بَاحِثُونَ، وَابْنُ خَلْدُونَ أَقْدَمُهُمْ ذِكْرًا فِي التَّارِيخِ.", "rule": "حذف الألف + ثبوت ابن"},
+            {"text": "تَلَامِيذُ الْعَرَبِيَّةِ قَرَءُوا النَّصَّ، ثُمَّ نَاقَشَهُ كَاتِبُو الْمَقَالِ.", "rule": "ألف فارقة + حذف النون"},
+            {"text": "ادْعُ رَبَّكَ بِصِدْقٍ، وَاقْضِ حَاجَةَ الْمُسْتَفْتِي دُونَ تَأْخِيرٍ.", "rule": "حذف حرف العلة في الأمر"},
+            {"text": "إِنَّ الرَّحْمٰنَ عَلَّمَ الْقُرْآنَ، وَقَدْ زَارَ الْفَرِيقُ عَمْرًا أَمْسِ.", "rule": "حذف الألف + سقوط واو عمرو"},
+        ],
+        "3": [
+            {
+                "text": "يَتَّضِحُ أَثَرُ الْحَذْفِ وَالزِّيَادَةِ فِي دِقَّةِ الضَّبْطِ الْإِمْلَائِيِّ؛ فَفِي «هٰؤُلَاءِ» وَ«الرَّحْمٰنِ» يُحْذَفُ الأَلِفُ لَفْظًا مُثْبَتًا فِي الرَّسْمِ التَّقْدِيرِيِّ، وَفِي «زَيْدُ بْنُ ثَابِتٍ» تَسْقُطُ هَمْزَةُ «ابْنِ» لِوُقُوعِهَا بَيْنَ عَلَمَيْنِ، خِلَافًا لِابْتِدَاءِ الْكَلَامِ نَحْوَ «ابْنُ سِينَا».",
+                "rule": "الحذف في الأسماء والأعلام",
             },
-        },
-    }
+            {
+                "text": "وَيَلْتَبِسُ عَلَى بَعْضِ الدَّارِسِينَ التَّفْرِيقُ بَيْنَ الْوَاوِ الْفَارِقَةِ وَالْإِضَافَةِ؛ فَيُكْتَبُ «تَعَلَّمُوا» بِأَلِفٍ فَارِقَةٍ بَعْدَ وَاوِ الْجَمَاعَةِ، بَيْنَمَا يُكْتَبُ «مُعَلِّمُو الْقِسْمِ» بِحَذْفِ النُّونِ دُونَ أَلِفٍ، وَتُحْذَفُ حُرُوفُ الْعِلَّةِ فِي الْأَمْرِ وَالْجَزْمِ كَمَا فِي «ادْعُ» وَ«لَمْ تَنْسَ».",
+                "rule": "الألف الفارقة مقابل الإضافة والجزم",
+            },
+        ],
+    },
 }
 
 
@@ -462,7 +485,7 @@ def has_audio_merger() -> bool:
 
 @st.cache_data(ttl=86400, show_spinner=False)
 def build_full_dictation_mp3(
-    bab: str,
+    set_name: str,
     level_id: str,
     voice: str,
     rate_pct: int,
@@ -472,12 +495,13 @@ def build_full_dictation_mp3(
     engine_pref: str = "edge",
 ) -> tuple[bytes, str]:
     if not has_audio_merger():
-        raise RuntimeError("Penggabungan audio penuh membutuhkan `ffmpeg` (di `packages.txt`) dan `pydub`.")
+        raise RuntimeError("Penggabungan audio penuh membutuhkan `ffmpeg` dan `pydub`.")
 
     from pydub import AudioSegment
 
-    cfg = DATA_IKHTIBARI[bab]["levels"][level_id]
-    item_texts = [it["text"] for it in cfg["items"]]
+    cfg = LEVEL_META[level_id]
+    items = QUESTION_SETS[set_name][level_id]
+    item_texts = [it["text"] for it in items]
     muq_bytes, active_engine = synthesize_segment(cfg["muqaddimah_ar"], voice, rate_pct, engine=engine_pref)
     raw_map: dict[str, bytes] = {cfg["muqaddimah_ar"]: muq_bytes}
 
@@ -574,9 +598,9 @@ def find_external_audio(level_cfg: dict) -> tuple[str | None, str, str]:
     return None, "", ""
 
 
-def render_audio_section(bab: str, level_id: str, cfg: dict) -> str:
+def render_audio_section(set_name: str, level_id: str, cfg: dict, items: list[dict]) -> str:
     st.markdown('<div class="audio-card">', unsafe_allow_html=True)
-    st.markdown(f"**🎧 Audio Dikte — {cfg['tab_title']}**")
+    st.markdown(f"**🎧 Audio Dikte — {cfg['tab_title']} ({set_name})**")
 
     ext_kind, ext_data, ext_mime = find_external_audio(cfg)
     status_label = "Generator TTS otomatis"
@@ -584,36 +608,36 @@ def render_audio_section(bab: str, level_id: str, cfg: dict) -> str:
     with st.expander("⚙️ Pengaturan Suara Otomatis (Opsional)", expanded=False):
         c_v, c_r = st.columns(2)
         with c_v:
-            voice_label = st.selectbox("Pilihan Suara Arab:", list(VOICE_OPTIONS.keys()), index=0, key=f"voice_ikt_b{bab}_l{level_id}")
+            voice_label = st.selectbox("Pilihan Suara Arab:", list(VOICE_OPTIONS.keys()), index=0, key=f"voice_ikt_l{level_id}")
         with c_r:
-            rate_pct = st.slider("Tempo Baca (%):", -25, 10, -10, 5, key=f"rate_ikt_b{bab}_l{level_id}")
+            rate_pct = st.slider("Tempo Baca (%):", -25, 10, -10, 5, key=f"rate_ikt_l{level_id}")
         c_rep, c_wp = st.columns(2)
         with c_rep:
-            repeat_count = st.number_input("Pengulangan per nomor:", 1, 5, int(cfg["default_repeat"]), 1, key=f"rep_ikt_b{bab}_l{level_id}")
+            repeat_count = st.number_input("Pengulangan per nomor:", 1, 5, int(cfg["default_repeat"]), 1, key=f"rep_ikt_l{level_id}")
         with c_wp:
-            write_pause_s = st.slider("Jeda Tulis (detik):", 3, 25, int(cfg["default_write_pause"]), 1, key=f"wpause_ikt_b{bab}_l{level_id}")
+            write_pause_s = st.slider("Jeda Tulis (detik):", 3, 25, int(cfg["default_write_pause"]), 1, key=f"wpause_ikt_l{level_id}")
         voice_code = VOICE_OPTIONS[voice_label]
         rep_pause_s = int(cfg["default_rep_pause"])
 
-    if ext_kind == "local":
+    if ext_kind == "local" and set_name == "Set A":
         safe_play_audio(ext_data, fmt=ext_mime)
         status_label = f"File lokal ({ext_data})"
-    elif ext_kind in ("bytes", "url"):
+    elif ext_kind in ("bytes", "url") and set_name == "Set A":
         safe_play_audio(ext_data, fmt=ext_mime)
         status_label = "Google Drive / URL langsung"
-    elif ext_kind == "iframe":
+    elif ext_kind == "iframe" and set_name == "Set A":
         components.iframe(ext_data, height=84, scrolling=False)
         status_label = "Google Drive (iframe preview)"
     else:
-        full_state_key = f"auto_full_audio_ikt_b{bab}_l{level_id}"
+        full_state_key = f"auto_full_audio_ikt_{set_name}_l{level_id}"
         c_gen, c_dl = st.columns([2, 1])
         with c_gen:
-            gen_clicked = st.button("🔊 Buat & Muat Audio Dikte Lengkap", key=f"btn_gen_full_ikt_b{bab}_l{level_id}", use_container_width=True)
+            gen_clicked = st.button("🔊 Buat & Muat Audio Dikte Lengkap", key=f"btn_gen_full_ikt_{set_name}_l{level_id}", use_container_width=True)
         if gen_clicked:
             with st.spinner("Sedang membuat audio dikte..."):
                 try:
                     mp3_bytes, engine_used = build_full_dictation_mp3(
-                        bab=bab,
+                        set_name=set_name,
                         level_id=level_id,
                         voice=voice_code,
                         rate_pct=int(rate_pct),
@@ -632,9 +656,9 @@ def render_audio_section(bab: str, level_id: str, cfg: dict) -> str:
                 st.download_button(
                     "⬇️ Unduh MP3",
                     data=saved_full["bytes"],
-                    file_name=f"bab{bab}_ikhtibari_l{level_id}.mp3",
+                    file_name=f"bab3_ikhtibari_{set_name.lower().replace(' ', '')}_l{level_id}.mp3",
                     mime="audio/mp3",
-                    key=f"dl_full_ikt_b{bab}_l{level_id}",
+                    key=f"dl_full_ikt_{set_name}_l{level_id}",
                     use_container_width=True,
                 )
             safe_play_audio(saved_full["bytes"], fmt="audio/mp3")
@@ -642,14 +666,14 @@ def render_audio_section(bab: str, level_id: str, cfg: dict) -> str:
 
     st.markdown("</div>", unsafe_allow_html=True)
 
-    active_item_key = f"active_item_audio_ikt_b{bab}_l{level_id}"
+    active_item_key = f"active_item_audio_ikt_{set_name}_l{level_id}"
     with st.expander("🔁 Putar Ulang Per Nomor", expanded=(ext_kind is None and not has_audio_merger())):
-        n_items = len(cfg["items"])
+        n_items = len(items)
         n_cols = 5 if n_items >= 10 else (4 if n_items >= 4 else 2)
         cols = st.columns(n_cols)
-        for idx, item_obj in enumerate(cfg["items"]):
+        for idx, item_obj in enumerate(items):
             with cols[idx % n_cols]:
-                if st.button(f"No. {idx + 1}", key=f"play_item_ikt_b{bab}_l{level_id}_i{idx + 1}", use_container_width=True):
+                if st.button(f"No. {idx + 1}", key=f"play_item_ikt_{set_name}_l{level_id}_i{idx + 1}", use_container_width=True):
                     with st.spinner(f"Memuat audio No. {idx + 1}..."):
                         try:
                             item_bytes, item_engine = build_single_item_mp3(
@@ -727,7 +751,11 @@ def send_anon_to_apps_script(payload: dict) -> tuple[bool, str]:
     if not url:
         return False, "APPS_SCRIPT_URL belum diatur di Streamlit Secrets."
     token = get_secret("GSHEET_TOKEN")
-    body_payload = {k: v for k, v in payload.items() if k not in ("Nama", "nama", "NIM", "nim")}
+    body_payload = {
+        k: v for k, v in payload.items()
+        if k not in ("Nama", "nama", "NIM", "nim", "Status_Lulus")
+    }
+    body_payload["tipe_evaluasi"] = "ikhtibari"
     if token:
         body_payload["token"] = token
     try:
@@ -736,8 +764,12 @@ def send_anon_to_apps_script(payload: dict) -> tuple[bool, str]:
             return False, f"Gagal mengirim (HTTP {resp.status_code})."
         try:
             body = resp.json()
-            if isinstance(body, dict) and str(body.get("status", "")).lower() in ("error", "fail", "failed"):
-                return False, f"Apps Script error: {body.get('message', 'unknown')}"
+            if isinstance(body, dict):
+                if str(body.get("status", "")).lower() in ("error", "fail", "failed"):
+                    return False, f"Apps Script error: {body.get('message', 'unknown')}"
+                status_lulus = body.get("status_lulus")
+                if status_lulus:
+                    return True, f"Rekap anonim tersimpan ({status_lulus})."
         except ValueError:
             pass
         return True, "Rekap anonim berhasil dikirim ke Google Sheets."
@@ -748,15 +780,12 @@ def send_anon_to_apps_script(payload: dict) -> tuple[bool, str]:
 # ---------------------------------------------------------------------------
 # 5. ANTARMUKA UTAMA
 # ---------------------------------------------------------------------------
-bab_key = "3"
-bab_cfg = DATA_IKHTIBARI[bab_key]
-
 st.markdown(
-    f"""
+    """
     <div class="hero-card">
         <div class="hero-title-ar">خَرِيطَةُ الْإِمْلَاءِ</div>
-        <div class="hero-sub-ar">{bab_cfg['judul_ar']} — الْإِمْلَاءُ الِاخْتِبَارِيُّ</div>
-        <p class="hero-sub-id">{bab_cfg['judul_id']}</p>
+        <div class="hero-sub-ar">الْفَصْلُ الثَّالِثُ: الْحَذْفُ وَالزِّيَادَةُ — الْإِمْلَاءُ الِاخْتِبَارِيُّ</div>
+        <p class="hero-sub-id">Bab 3: Al-Hadzf wa Az-Ziyadah — Evaluasi Anonim (Tanpa Nama/NIM)</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -764,10 +793,23 @@ st.markdown(
 
 if "riwayat_ikt_b3" not in st.session_state:
     st.session_state.riwayat_ikt_b3 = []
+if "paket_soal_ikt_b3" not in st.session_state:
+    st.session_state.paket_soal_ikt_b3 = "Set A"
 
 with st.sidebar:
     st.header("Pengaturan Evaluasi")
     st.caption("Mode latihan/evaluasi anonim: nama dan NIM tidak dikumpulkan.")
+    paket_pilihan = st.selectbox(
+        "Paket Soal (3 Mustawa):",
+        ["Set A", "Set B", "Acak per Sesi"],
+        index=0,
+        key="sel_paket_ikt_b3",
+    )
+    if paket_pilihan in ("Set A", "Set B"):
+        st.session_state.paket_soal_ikt_b3 = paket_pilihan
+    elif st.button("🔀 Acak Paket Set A / Set B", key="btn_acak_paket_ikt_b3", use_container_width=True):
+        st.session_state.paket_soal_ikt_b3 = "Set B" if st.session_state.paket_soal_ikt_b3 == "Set A" else "Set A"
+
     strict_rasm = st.checkbox("Mode ketat rasm (jaga alif khanjariyah/هٰذَا)", value=False)
     kirim_sheets = st.checkbox("Kirim rekap anonim ke Google Sheets", value=True)
 
@@ -782,7 +824,7 @@ with st.sidebar:
                 buf_adm = io.StringIO()
                 writer_adm = csv.DictWriter(
                     buf_adm,
-                    fieldnames=["Submission_ID", "Waktu", "Bab", "Mustawa", "Mode", "Rata-rata (%)"],
+                    fieldnames=["Submission_ID", "Waktu", "Bab", "Paket", "Mustawa", "Mode", "Rata-rata (%)", "Status_Lulus"],
                 )
                 writer_adm.writeheader()
                 writer_adm.writerows(st.session_state.riwayat_ikt_b3)
@@ -799,36 +841,42 @@ with st.sidebar:
         elif admin_pw:
             st.error("Password admin salah atau ADMIN_PASSWORD belum diatur di Secrets.")
 
-tab_keys = list(bab_cfg["levels"].keys())
-tabs = st.tabs([bab_cfg["levels"][k]["tab_title"] for k in tab_keys])
+active_set = st.session_state.paket_soal_ikt_b3
+tab_keys = list(LEVEL_META.keys())
+tabs = st.tabs([LEVEL_META[k]["tab_title"] for k in tab_keys])
 
 for tab_obj, level_id in zip(tabs, tab_keys):
     with tab_obj:
-        cfg = bab_cfg["levels"][level_id]
+        cfg = LEVEL_META[level_id]
+        items = QUESTION_SETS[active_set][level_id]
+
         st.markdown(
             f"""
             <div class="info-card">
                 <div class="rtl-box"><b>{cfg['label']}</b><br>{cfg['instruksi_ar']}</div>
-                <div style="font-size:0.9rem; color:#2b4a46; margin-top:0.4rem;">{cfg['instruksi_id']}</div>
+                <div style="font-size:0.9rem; color:#2b4a46; margin-top:0.4rem;">
+                    {cfg['instruksi_id']} · Paket aktif: <b>{active_set}</b>
+                </div>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
-        audio_status = render_audio_section(bab_key, level_id, cfg)
+        audio_status = render_audio_section(active_set, level_id, cfg, items)
 
-        with st.form(key=f"form_ikt_b{bab_key}_l{level_id}"):
+        with st.form(key=f"form_ikt_l{level_id}"):
             jawaban_list = []
-            for idx, _item in enumerate(cfg["items"], start=1):
+            for idx, _item in enumerate(items, start=1):
                 st.markdown(
                     f'<div class="item-label-ar">{cfg["ord_prefix_ar"]} ({idx})</div>',
                     unsafe_allow_html=True,
                 )
+                in_key = f"in_ikt_l{level_id}_i{idx}"
                 if cfg["tipe"] == "kata":
                     val = st.text_input(
                         label=f"Jawaban {idx}",
                         label_visibility="collapsed",
-                        key=f"in_ikt_b{bab_key}_l{level_id}_i{idx}",
+                        key=in_key,
                         placeholder="اكتب الكلمة هنا...",
                     )
                 elif cfg["tipe"] == "kalimat":
@@ -836,7 +884,7 @@ for tab_obj, level_id in zip(tabs, tab_keys):
                         label=f"Jawaban {idx}",
                         label_visibility="collapsed",
                         height=78,
-                        key=f"in_ikt_b{bab_key}_l{level_id}_i{idx}",
+                        key=in_key,
                         placeholder="اكتب الجملة هنا...",
                     )
                 else:
@@ -844,12 +892,21 @@ for tab_obj, level_id in zip(tabs, tab_keys):
                         label=f"Jawaban {idx}",
                         label_visibility="collapsed",
                         height=135,
-                        key=f"in_ikt_b{bab_key}_l{level_id}_i{idx}",
+                        key=in_key,
                         placeholder="اكتب الفقرة هنا...",
                     )
                 jawaban_list.append(val)
 
-            submitted = st.form_submit_button("✅ إِرْسَالٌ وَتَصْحِيحٌ (Kirim & Nilai Anonim)", use_container_width=True)
+            c_sub, c_rst = st.columns([3, 1])
+            with c_sub:
+                submitted = st.form_submit_button("✅ إِرْسَالٌ وَتَصْحِيحٌ (Kirim & Nilai Anonim)", use_container_width=True)
+            with c_rst:
+                reset_clicked = st.form_submit_button("↺ Ulangi", use_container_width=True)
+
+        if reset_clicked:
+            for idx in range(1, len(items) + 1):
+                st.session_state.pop(f"in_ikt_l{level_id}_i{idx}", None)
+            st.rerun()
 
         if submitted:
             if not any((j or "").strip() for j in jawaban_list):
@@ -858,7 +915,7 @@ for tab_obj, level_id in zip(tabs, tab_keys):
             detail_rows = []
             st.markdown("### 📊 نَتِيجَةُ الِاخْتِبَارِ (Hasil Koreksi)")
 
-            for idx, (item_obj, act_txt) in enumerate(zip(cfg["items"], jawaban_list), start=1):
+            for idx, (item_obj, act_txt) in enumerate(zip(items, jawaban_list), start=1):
                 exp_txt = item_obj["text"]
                 rule_txt = item_obj.get("rule", "")
                 skor = score_item(exp_txt, act_txt, strict_rasm=strict_rasm)
@@ -883,38 +940,27 @@ for tab_obj, level_id in zip(tabs, tab_keys):
                     unsafe_allow_html=True,
                 )
 
-            rata_rata = round(total_skor / len(cfg["items"]), 1)
+            rata_rata = round(total_skor / len(items), 1)
+            status_lulus = "LULUS" if rata_rata >= PASS_THRESHOLD else "PERLU_ULANG"
             mode_label = "Ketat Rasm" if strict_rasm else "Standar"
             sub_id = f"IKT-{uuid.uuid4().hex[:8].upper()}"
             st.success(
-                f"🎯 Rata-rata Akurasi ({cfg['tab_title']}, {mode_label}): **{rata_rata}%** | "
-                f"ID Anonim: `{sub_id}` | Audio: {audio_status}"
+                f"🎯 Rata-rata Akurasi ({cfg['tab_title']}, {active_set}, {mode_label}): **{rata_rata}%** "
+                f"({status_lulus}) | ID Anonim: `{sub_id}` | Audio: {audio_status}"
             )
 
             catatan = {
                 "Submission_ID": sub_id,
                 "Waktu": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "Bab": "Bab 3 - Ikhtibari",
+                "Paket": active_set,
                 "Mustawa": cfg["tab_title"],
                 "Mode": mode_label,
                 "Rata-rata (%)": rata_rata,
+                "Status_Lulus": status_lulus,
             }
             st.session_state.riwayat_ikt_b3.append(catatan)
 
             if kirim_sheets:
                 ok, msg = send_anon_to_apps_script({**catatan, "detail": detail_rows})
                 (st.toast if ok else st.warning)(msg)
-
-if st.session_state.riwayat_ikt_b3:
-    st.markdown("---")
-    st.markdown("#### 📥 Unduh Rekap Anonim Sesi Ini")
-    buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=["Submission_ID", "Waktu", "Bab", "Mustawa", "Mode", "Rata-rata (%)"])
-    writer.writeheader()
-    writer.writerows(st.session_state.riwayat_ikt_b3)
-    st.download_button(
-        "⬇️ Download CSV Anonim",
-        data=buf.getvalue().encode("utf-8-sig"),
-        file_name=f"rekap_bab3_ikhtibari_anon_{datetime.now().strftime('%Y%m%d')}.csv",
-        mime="text/csv",
-    )
